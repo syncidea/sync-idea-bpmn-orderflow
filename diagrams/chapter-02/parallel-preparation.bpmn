@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_ParallelPreparation" targetNamespace="https://sync-idea.example/orderflow" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+  <bpmn:process id="Process_ParallelPreparation" name="Параллельная подготовка черновиков" isExecutable="false">
+    <bpmn:startEvent id="Event_PreparationStarted" name="Подготовка начата">
+      <bpmn:outgoing>Flow_PreparationStarted</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:parallelGateway id="Gateway_PreparationSplit" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_PreparationStarted</bpmn:incoming>
+      <bpmn:outgoing>Flow_DocumentDraft</bpmn:outgoing>
+      <bpmn:outgoing>Flow_WarehouseDraft</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_PreparePackingDraft" name="Подготовить документы">
+      <bpmn:incoming>Flow_DocumentDraft</bpmn:incoming>
+      <bpmn:outgoing>Flow_DocumentDraftReady</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_PrepareWarehouseDraft" name="Подготовить памятку складу">
+      <bpmn:incoming>Flow_WarehouseDraft</bpmn:incoming>
+      <bpmn:outgoing>Flow_WarehouseDraftReady</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_PreparationJoin" gatewayDirection="Converging">
+      <bpmn:incoming>Flow_DocumentDraftReady</bpmn:incoming>
+      <bpmn:incoming>Flow_WarehouseDraftReady</bpmn:incoming>
+      <bpmn:outgoing>Flow_PreparationCompleted</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="Event_PreparationCompleted" name="Подготовка завершена">
+      <bpmn:incoming>Flow_PreparationCompleted</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_PreparationStarted" sourceRef="Event_PreparationStarted" targetRef="Gateway_PreparationSplit" />
+    <bpmn:sequenceFlow id="Flow_DocumentDraft" sourceRef="Gateway_PreparationSplit" targetRef="Task_PreparePackingDraft" />
+    <bpmn:sequenceFlow id="Flow_WarehouseDraft" sourceRef="Gateway_PreparationSplit" targetRef="Task_PrepareWarehouseDraft" />
+    <bpmn:sequenceFlow id="Flow_DocumentDraftReady" sourceRef="Task_PreparePackingDraft" targetRef="Gateway_PreparationJoin" />
+    <bpmn:sequenceFlow id="Flow_WarehouseDraftReady" sourceRef="Task_PrepareWarehouseDraft" targetRef="Gateway_PreparationJoin" />
+    <bpmn:sequenceFlow id="Flow_PreparationCompleted" sourceRef="Gateway_PreparationJoin" targetRef="Event_PreparationCompleted" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_ParallelPreparation">
+    <bpmndi:BPMNPlane id="Plane_ParallelPreparation" bpmnElement="Process_ParallelPreparation">
+      <bpmndi:BPMNShape id="Shape_Event_PreparationStarted" bpmnElement="Event_PreparationStarted">
+        <dc:Bounds x="100" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="52" y="206" width="132" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_PreparationSplit" bpmnElement="Gateway_PreparationSplit">
+        <dc:Bounds x="208" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_PreparePackingDraft" bpmnElement="Task_PreparePackingDraft">
+        <dc:Bounds x="365" y="63" width="150" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_PrepareWarehouseDraft" bpmnElement="Task_PrepareWarehouseDraft">
+        <dc:Bounds x="365" y="223" width="150" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_PreparationJoin" bpmnElement="Gateway_PreparationJoin">
+        <dc:Bounds x="623" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Event_PreparationCompleted" bpmnElement="Event_PreparationCompleted">
+        <dc:Bounds x="758" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="702" y="206" width="148" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_PreparationStarted" bpmnElement="Flow_PreparationStarted">
+        <di:waypoint x="136" y="180" />
+        <di:waypoint x="208" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_DocumentDraft" bpmnElement="Flow_DocumentDraft">
+        <di:waypoint x="233" y="155" />
+        <di:waypoint x="233" y="100" />
+        <di:waypoint x="365" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_WarehouseDraft" bpmnElement="Flow_WarehouseDraft">
+        <di:waypoint x="233" y="205" />
+        <di:waypoint x="233" y="260" />
+        <di:waypoint x="365" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_DocumentDraftReady" bpmnElement="Flow_DocumentDraftReady">
+        <di:waypoint x="515" y="100" />
+        <di:waypoint x="648" y="100" />
+        <di:waypoint x="648" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_WarehouseDraftReady" bpmnElement="Flow_WarehouseDraftReady">
+        <di:waypoint x="515" y="260" />
+        <di:waypoint x="648" y="260" />
+        <di:waypoint x="648" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_PreparationCompleted" bpmnElement="Flow_PreparationCompleted">
+        <di:waypoint x="673" y="180" />
+        <di:waypoint x="758" y="180" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

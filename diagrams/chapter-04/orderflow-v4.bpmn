@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_OrderFlowV4" targetNamespace="https://sync-idea.example/orderflow" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+  <bpmn:message id="Message_StockRequested" name="StockCheckRequested" />
+  <bpmn:message id="Message_StockChecked" name="StockCheckResult" />
+  <bpmn:message id="Message_PaymentConfirmed" name="PaymentConfirmed" />
+  <bpmn:message id="Message_PaymentDeclined" name="PaymentDeclined" />
+  <bpmn:message id="Message_FulfillmentRequested" name="FulfillmentRequested" />
+  <bpmn:process id="Process_OrderFlowV4" name="OrderFlow v4 — ожидание оплаты" isExecutable="false">
+    <bpmn:startEvent id="Event_OrderValidated" name="Заказ валидирован">
+      <bpmn:outgoing>Flow_OrderToStockRequest</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sendTask id="Task_RequestStock" name="Запросить наличие" messageRef="Message_StockRequested">
+      <bpmn:incoming>Flow_OrderToStockRequest</bpmn:incoming>
+      <bpmn:outgoing>Flow_WaitForStockResult</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="Task_ReceiveStock" name="Получить результат" messageRef="Message_StockChecked">
+      <bpmn:incoming>Flow_WaitForStockResult</bpmn:incoming>
+      <bpmn:outgoing>Flow_StockCheckToGateway</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="Gateway_StockAvailable" name="Все позиции доступны?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_StockCheckToGateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_OutOfStock</bpmn:outgoing>
+      <bpmn:outgoing>Flow_StockAvailable</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Event_OutOfStock" name="Товар недоступен">
+      <bpmn:incoming>Flow_OutOfStock</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_ReserveStock" name="Зарезервировать товар">
+      <bpmn:incoming>Flow_StockAvailable</bpmn:incoming>
+      <bpmn:outgoing>Flow_WaitForPayment</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:eventBasedGateway id="Gateway_WaitForPayment" name="Ожидание оплаты">
+      <bpmn:incoming>Flow_WaitForPayment</bpmn:incoming>
+      <bpmn:outgoing>Flow_PaymentConfirmed</bpmn:outgoing>
+      <bpmn:outgoing>Flow_PaymentDeclined</bpmn:outgoing>
+      <bpmn:outgoing>Flow_PaymentTimeout</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Event_PaymentConfirmed" name="Оплата подтверждена">
+      <bpmn:incoming>Flow_PaymentConfirmed</bpmn:incoming>
+      <bpmn:outgoing>Flow_RequestFulfillment</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Definition_Event_PaymentConfirmed" messageRef="Message_PaymentConfirmed" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Event_PaymentDeclined" name="Оплата отклонена">
+      <bpmn:incoming>Flow_PaymentDeclined</bpmn:incoming>
+      <bpmn:outgoing>Flow_DeclineToCancellation</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Definition_Event_PaymentDeclined" messageRef="Message_PaymentDeclined" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Event_PaymentTimeout" name="Время ожидания истекло">
+      <bpmn:incoming>Flow_PaymentTimeout</bpmn:incoming>
+      <bpmn:outgoing>Flow_TimeoutToCancellation</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Definition_Event_PaymentTimeout">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">= duration(paymentTimeout)</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_MergeCancellation" gatewayDirection="Converging">
+      <bpmn:incoming>Flow_DeclineToCancellation</bpmn:incoming>
+      <bpmn:incoming>Flow_TimeoutToCancellation</bpmn:incoming>
+      <bpmn:outgoing>Flow_ReleaseStock</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_ReleaseStock" name="Освободить резерв">
+      <bpmn:incoming>Flow_ReleaseStock</bpmn:incoming>
+      <bpmn:outgoing>Flow_Cancelled</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sendTask id="Task_RequestFulfillment" name="Передать запрос на доставку" messageRef="Message_FulfillmentRequested">
+      <bpmn:incoming>Flow_RequestFulfillment</bpmn:incoming>
+      <bpmn:outgoing>Flow_FulfillmentRequested</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Event_FulfillmentRequested" name="Запрос передан">
+      <bpmn:incoming>Flow_FulfillmentRequested</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Event_Cancelled" name="Заказ отменён">
+      <bpmn:incoming>Flow_Cancelled</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_OrderToStockRequest" sourceRef="Event_OrderValidated" targetRef="Task_RequestStock" />
+    <bpmn:sequenceFlow id="Flow_WaitForStockResult" sourceRef="Task_RequestStock" targetRef="Task_ReceiveStock" />
+    <bpmn:sequenceFlow id="Flow_StockCheckToGateway" sourceRef="Task_ReceiveStock" targetRef="Gateway_StockAvailable" />
+    <bpmn:sequenceFlow id="Flow_OutOfStock" name="Нет" sourceRef="Gateway_StockAvailable" targetRef="Event_OutOfStock">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= stockAvailable = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_StockAvailable" name="Да" sourceRef="Gateway_StockAvailable" targetRef="Task_ReserveStock">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= stockAvailable = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_WaitForPayment" sourceRef="Task_ReserveStock" targetRef="Gateway_WaitForPayment" />
+    <bpmn:sequenceFlow id="Flow_PaymentConfirmed" sourceRef="Gateway_WaitForPayment" targetRef="Event_PaymentConfirmed" />
+    <bpmn:sequenceFlow id="Flow_PaymentDeclined" sourceRef="Gateway_WaitForPayment" targetRef="Event_PaymentDeclined" />
+    <bpmn:sequenceFlow id="Flow_PaymentTimeout" sourceRef="Gateway_WaitForPayment" targetRef="Event_PaymentTimeout" />
+    <bpmn:sequenceFlow id="Flow_RequestFulfillment" sourceRef="Event_PaymentConfirmed" targetRef="Task_RequestFulfillment" />
+    <bpmn:sequenceFlow id="Flow_FulfillmentRequested" sourceRef="Task_RequestFulfillment" targetRef="Event_FulfillmentRequested" />
+    <bpmn:sequenceFlow id="Flow_DeclineToCancellation" sourceRef="Event_PaymentDeclined" targetRef="Gateway_MergeCancellation" />
+    <bpmn:sequenceFlow id="Flow_TimeoutToCancellation" sourceRef="Event_PaymentTimeout" targetRef="Gateway_MergeCancellation" />
+    <bpmn:sequenceFlow id="Flow_ReleaseStock" sourceRef="Gateway_MergeCancellation" targetRef="Task_ReleaseStock" />
+    <bpmn:sequenceFlow id="Flow_Cancelled" sourceRef="Task_ReleaseStock" targetRef="Event_Cancelled" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_OrderFlowV4">
+    <bpmn:participant id="Participant_OrderFlow" name="OrderFlow" processRef="Process_OrderFlowV4" />
+    <bpmn:participant id="Participant_Inventory" name="Inventory" />
+    <bpmn:participant id="Participant_Payment" name="Payment" />
+    <bpmn:participant id="Participant_Delivery" name="Delivery" />
+    <bpmn:messageFlow id="MessageFlow_RequestStock" name="Запрос наличия" sourceRef="Task_RequestStock" targetRef="Participant_Inventory" />
+    <bpmn:messageFlow id="MessageFlow_StockResult" name="Результат проверки" sourceRef="Participant_Inventory" targetRef="Task_ReceiveStock" />
+    <bpmn:messageFlow id="MessageFlow_PaymentConfirmed" name="Подтверждение" sourceRef="Participant_Payment" targetRef="Event_PaymentConfirmed" />
+    <bpmn:messageFlow id="MessageFlow_PaymentDeclined" name="Отказ" sourceRef="Participant_Payment" targetRef="Event_PaymentDeclined" />
+    <bpmn:messageFlow id="MessageFlow_FulfillmentRequested" name="Запрос" sourceRef="Task_RequestFulfillment" targetRef="Participant_Delivery" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_OrderFlowV4">
+    <bpmndi:BPMNPlane id="Plane_OrderFlowV4" bpmnElement="Collaboration_OrderFlowV4">
+      <bpmndi:BPMNShape id="Shape_Participant_OrderFlow" bpmnElement="Participant_OrderFlow" isHorizontal="true">
+        <dc:Bounds x="70" y="250" width="1680" height="355" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_Inventory" bpmnElement="Participant_Inventory" isHorizontal="true">
+        <dc:Bounds x="70" y="133" width="556" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_Payment" bpmnElement="Participant_Payment" isHorizontal="true">
+        <dc:Bounds x="805" y="72" width="579" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_Delivery" bpmnElement="Participant_Delivery" isHorizontal="true">
+        <dc:Bounds x="974" y="155" width="258" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Event_OrderValidated" bpmnElement="Event_OrderValidated">
+        <dc:Bounds x="128" y="392" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="101" y="435" width="90" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_RequestStock" bpmnElement="Task_RequestStock">
+        <dc:Bounds x="205" y="370" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ReceiveStock" bpmnElement="Task_ReceiveStock">
+        <dc:Bounds x="420" y="370" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_StockAvailable" bpmnElement="Gateway_StockAvailable" isMarkerVisible="true">
+        <dc:Bounds x="652" y="385" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="595" y="356" width="164" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Event_OutOfStock" bpmnElement="Event_OutOfStock">
+        <dc:Bounds x="737" y="532" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="681" y="575" width="148" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ReserveStock" bpmnElement="Task_ReserveStock">
+        <dc:Bounds x="735" y="370" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_WaitForPayment" bpmnElement="Gateway_WaitForPayment">
+        <dc:Bounds x="885" y="385" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="940" y="360" width="126" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Event_PaymentConfirmed" bpmnElement="Event_PaymentConfirmed">
+        <dc:Bounds x="892" y="289" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="752" y="295" width="140" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Event_PaymentDeclined" bpmnElement="Event_PaymentDeclined">
+        <dc:Bounds x="1282" y="392" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1234" y="435" width="132" height="19" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Event_PaymentTimeout" bpmnElement="Event_PaymentTimeout">
+        <dc:Bounds x="1002" y="527" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="938" y="570" width="165" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_MergeCancellation" bpmnElement="Gateway_MergeCancellation" isMarkerVisible="true">
+        <dc:Bounds x="1375" y="495" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ReleaseStock" bpmnElement="Task_ReleaseStock">
+        <dc:Bounds x="1465" y="480" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_RequestFulfillment" bpmnElement="Task_RequestFulfillment">
+        <dc:Bounds x="990" y="267" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Event_FulfillmentRequested" bpmnElement="Event_FulfillmentRequested">
+        <dc:Bounds x="1190" y="289" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1143" y="331" width="130" height="19" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Event_Cancelled" bpmnElement="Event_Cancelled">
+        <dc:Bounds x="1650" y="502" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1606" y="546" width="124" height="19" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_OrderToStockRequest" bpmnElement="Flow_OrderToStockRequest">
+        <di:waypoint x="164" y="410" />
+        <di:waypoint x="205" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_WaitForStockResult" bpmnElement="Flow_WaitForStockResult">
+        <di:waypoint x="355" y="410" />
+        <di:waypoint x="420" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_StockCheckToGateway" bpmnElement="Flow_StockCheckToGateway">
+        <di:waypoint x="570" y="410" />
+        <di:waypoint x="652" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_OutOfStock" bpmnElement="Flow_OutOfStock">
+        <di:waypoint x="677" y="435" />
+        <di:waypoint x="677" y="550" />
+        <di:waypoint x="737" y="550" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="683" y="528" width="45" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_StockAvailable" bpmnElement="Flow_StockAvailable">
+        <di:waypoint x="702" y="410" />
+        <di:waypoint x="735" y="410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="705" y="388" width="27" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_WaitForPayment" bpmnElement="Flow_WaitForPayment">
+        <di:waypoint x="865" y="410" />
+        <di:waypoint x="885" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_PaymentConfirmed" bpmnElement="Flow_PaymentConfirmed">
+        <di:waypoint x="910" y="385" />
+        <di:waypoint x="910" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_PaymentDeclined" bpmnElement="Flow_PaymentDeclined">
+        <di:waypoint x="935" y="410" />
+        <di:waypoint x="1282" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_PaymentTimeout" bpmnElement="Flow_PaymentTimeout">
+        <di:waypoint x="910" y="435" />
+        <di:waypoint x="910" y="545" />
+        <di:waypoint x="1002" y="545" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_RequestFulfillment" bpmnElement="Flow_RequestFulfillment">
+        <di:waypoint x="928" y="307" />
+        <di:waypoint x="990" y="307" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_FulfillmentRequested" bpmnElement="Flow_FulfillmentRequested">
+        <di:waypoint x="1130" y="307" />
+        <di:waypoint x="1190" y="307" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_DeclineToCancellation" bpmnElement="Flow_DeclineToCancellation">
+        <di:waypoint x="1318" y="410" />
+        <di:waypoint x="1400" y="410" />
+        <di:waypoint x="1400" y="495" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_TimeoutToCancellation" bpmnElement="Flow_TimeoutToCancellation">
+        <di:waypoint x="1038" y="545" />
+        <di:waypoint x="1345" y="545" />
+        <di:waypoint x="1345" y="520" />
+        <di:waypoint x="1375" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_ReleaseStock" bpmnElement="Flow_ReleaseStock">
+        <di:waypoint x="1425" y="520" />
+        <di:waypoint x="1465" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Cancelled" bpmnElement="Flow_Cancelled">
+        <di:waypoint x="1605" y="520" />
+        <di:waypoint x="1650" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_RequestStock" bpmnElement="MessageFlow_RequestStock">
+        <di:waypoint x="280" y="370" />
+        <di:waypoint x="280" y="201" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="168" y="275.5" width="102" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_StockResult" bpmnElement="MessageFlow_StockResult">
+        <di:waypoint x="495" y="201" />
+        <di:waypoint x="495" y="370" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="503" y="275.5" width="121" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_PaymentConfirmed" bpmnElement="MessageFlow_PaymentConfirmed">
+        <di:waypoint x="910" y="140" />
+        <di:waypoint x="910" y="289" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="788" y="200" width="111" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_PaymentDeclined" bpmnElement="MessageFlow_PaymentDeclined">
+        <di:waypoint x="1300" y="140" />
+        <di:waypoint x="1300" y="392" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1308" y="200" width="52" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_FulfillmentRequested" bpmnElement="MessageFlow_FulfillmentRequested">
+        <di:waypoint x="1060" y="267" />
+        <di:waypoint x="1060" y="219" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1067" y="228" width="60" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
