@@ -1,6 +1,12 @@
 # Part 03 — заметки к выпуску
 
-**«Повторная обработка в Camunda 8»**. Подзаголовок — «Таймаут job, квитанции и retry backoff». Аудитория — Java Middle/Middle+. Состав выпуска согласован 28 ноября 2026 года. Предлагаемый тег — `v1.0-part-03`. [Исходник гайда](guide.md) · [Совместимость](compatibility.md)
+**«Повторная обработка в Camunda 8»**. Подзаголовок — «Таймаут job, квитанции и retry backoff». Аудитория — Java Middle/Middle+. Состав выпуска согласован 28 ноября 2026 года. Первоначальный выпуск опубликован под тегом `v1.0-part-03`. [Исходник гайда](guide.md) · [Совместимость](compatibility.md)
+
+## Исправление 1.0.1
+
+На титульниках PDF и DOCX указана «Версия 1.0.1». В учебном ZIP лежат те же два файла с версией в названии. Для кода, моделей и скриптов в корень комплекта добавлена [лицензия MIT](../../LICENSE). Учебные сценарии и версии инструментов соответствуют выпуску 1.0.
+
+[Скачать исправленный комплект](https://github.com/syncidea/sync-idea-bpmn-orderflow/releases/tag/v1.0.1-part-03) · [Первоначальный выпуск](https://github.com/syncidea/sync-idea-bpmn-orderflow/releases/tag/v1.0-part-03)
 
 ## Граница выпуска
 
@@ -8,7 +14,7 @@
 
 ## Материалы
 
-- Гайд с титульником Sync IDEA, оглавлением и колонтитулами. [PDF](../../output/part-03/Sync-IDEA-BPMN-part-03-draft.pdf) · [DOCX](../../output/part-03/Sync-IDEA-BPMN-part-03-draft.docx) · [Сборка](build.md)
+- Гайд с титульником Sync IDEA, оглавлением и колонтитулами. [PDF](../../output/part-03/Sync-IDEA-BPMN-part-03-v1.0.1.pdf) · [DOCX](../../output/part-03/Sync-IDEA-BPMN-part-03-v1.0.1.docx) · [Сборка](build.md)
 - Исполняемая модель с двумя участниками и экспортом диаграммы. [BPMN](../../src/main/resources/bpmn/orderflow-payment-correlation.bpmn) · [SVG](../../src/main/resources/bpmn/orderflow-payment-correlation.svg)
 - Лабораторные REL-001–005, Java-проект и исходники тестов. [Лабораторные](README.md) · [Maven](../../pom.xml) · [Ревью и повторный прогон](technical-review.md)
 

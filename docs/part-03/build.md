@@ -1,4 +1,4 @@
-# Сборка черновика part-03
+# Сборка гайда part-03
 
 Текст хранится в [guide.md](guide.md), параметры титульника в [publication.json](publication.json). Для заголовка этого выпуска задано 35 pt, чтобы сохранить читаемый двухстрочный перенос. Титул, оглавление и колонтитулы собираются общим модулем Sync IDEA. [Стандарт оформления](../14-publication-design.md)
 
@@ -7,7 +7,7 @@
 Из корня репозитория в PowerShell. Используйте Python с `python-docx` и Pillow из рабочей среды Codex. Распакуйте [DejaVu 2.37](https://github.com/dejavu-fonts/dejavu-fonts/releases/tag/version_2_37) в каталог, указанный в `$fonts`. Если Puppeteer не находит Chrome, укажите путь к установленному `chrome.exe` в `PUPPETEER_EXECUTABLE_PATH`. Экспорт PDF выполняет установленный Microsoft Word.
 
 ```powershell
-$work = Join-Path $env:TEMP 'sync-idea-part03-draft'
+$work = Join-Path $env:TEMP 'sync-idea-part03-v1.0.1'
 $figures = Join-Path $work 'figures'
 New-Item -ItemType Directory -Path $figures -Force | Out-Null
 $fonts = Join-Path $work 'dejavu-fonts-ttf-2.37'
@@ -18,7 +18,7 @@ $figure = Join-Path $figures 'orderflow-payment-correlation.png'
 npx.cmd --yes bpmn-to-image@0.10.0 --min-dimensions=0x0 --scale=3 --no-footer --no-title "$model;$figure"
 if ($LASTEXITCODE -ne 0) { throw 'BPMN export failed' }
 
-$docx = 'output/part-03/Sync-IDEA-BPMN-part-03-draft.docx'
+$docx = 'output/part-03/Sync-IDEA-BPMN-part-03-v1.0.1.docx'
 $options = @('--guide', 'docs/part-03/guide.md', '--figures', $figures, '--fonts', $fonts, '--out', $docx)
 & $python scripts/build_part01.py @options
 if ($LASTEXITCODE -ne 0) { throw 'DOCX build failed' }
@@ -33,4 +33,4 @@ if ($LASTEXITCODE -ne 0) { throw 'DOCX build failed' }
 
 После экспорта из Word визуально проверены титул, оглавление, диаграмма, команды, таблицы, упражнение и колонтитулы. Сверены переходы из оглавления, возврат к содержанию, закладки PDF и относительные ссылки на материалы репозитория.
 
-[DOCX](../../output/part-03/Sync-IDEA-BPMN-part-03-draft.docx) · [PDF](../../output/part-03/Sync-IDEA-BPMN-part-03-draft.pdf)
+[DOCX](../../output/part-03/Sync-IDEA-BPMN-part-03-v1.0.1.docx) · [PDF](../../output/part-03/Sync-IDEA-BPMN-part-03-v1.0.1.pdf)
