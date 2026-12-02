@@ -1,5 +1,7 @@
 # BPMN-001 — проверка наличия в OrderFlow
 
+[Карта моделей](../README.md) · [Маршрут Part 01](../../docs/part-01/README.md) · [Упражнение BPMN-001](../../exercises/BPMN-001/README.md)
+
 Когда закончилась проверка остатков, что именно завершилось в процессе заказа? В OrderFlow v1 моделируем только этот шаг. На входе уже валидированный заказ с `orderId` и непустым списком позиций. Конечное событие «Наличие проверено» обозначает завершение учебного процесса v1. Вопрос о доступности товара появится в следующей модели.
 
 ![Линейная модель OrderFlow от валидированного заказа до завершения проверки наличия](orderflow-v1.svg)
@@ -16,13 +18,19 @@
 
 **Твой ход.** Открой модель и проследи путь токена. В какой точке в v2 следует принять решение «Товар доступен?» Какие исходы понадобятся, чтобы один из них приводил к `OUT_OF_STOCK`?
 
+## Как разобрать модель
+
+1. Откройте `orderflow-v1.bpmn` в Modeler. Найдите старт, `Task_CheckStock` и конец.
+2. Запишите порядок элементов, название конечного события и момент перехода после задачи. Сопоставьте эту запись с двумя `Sequence Flow` на рисунке.
+3. Повторите путь на своей модели из [BPMN-001](../../exercises/BPMN-001/README.md), прежде чем добавлять ветвление.
+
 ## Совместимость и проверка
 
 В модели `isExecutable="false"`. В Camunda 8.9 начальное и конечное `None Event` поддерживаются. Та же версия обрабатывает обычный `Task` как проходной элемент при исполнении. Он не выполняет проверку остатков, описанную на диаграмме. Источники сверены 24.11.2026. [None events](https://docs.camunda.io/docs/8.9/components/modeler/bpmn/none-events/) · [Undefined tasks](https://docs.camunda.io/docs/8.9/components/modeler/bpmn/undefined-tasks/)
 
 Открой `.bpmn` в Camunda Desktop Modeler 5.53.0 и сравни диаграмму с SVG. В панели `Problems` правило проверки развёртывания покажет `A <Process> must be <Executable>`. Для учебной модели это ожидаемый результат `isExecutable="false"`.
 
-SVG получен из этого `.bpmn` через [bpmn-to-image 0.10.0](https://www.npmjs.com/package/bpmn-to-image/v/0.10.0). Команда повторного экспорта в Windows выполняется из каталога модели.
+SVG получен из этого `.bpmn` через [bpmn-to-image 0.10.0](https://github.com/bpmn-io/bpmn-to-image/tree/v0.10.0). Команда повторного экспорта в Windows выполняется из каталога модели.
 
 ```powershell
 npx.cmd --yes bpmn-to-image@0.10.0 --min-dimensions=0x0 --no-footer --no-title 'orderflow-v1.bpmn;orderflow-v1.svg'
@@ -31,3 +39,5 @@ npx.cmd --yes bpmn-to-image@0.10.0 --min-dimensions=0x0 --no-footer --no-title '
 Из корня проекта запусти `python scripts/check_repo.py`. Локальный smoke check проверяет XML и ссылки потоков. Путь токена проверь по трём шагам выше.
 
 При проверке BPMN-001 модель открылась в Desktop Modeler, а подпись задачи была доступна для редактирования. XML прошёл проверку по XSD BPMN 2.0.2. SVG содержит те же три узла, два потока и подписи. Локальный smoke check завершился с `PASS` и обработал один BPMN-файл.
+
+[Дальше — решение по наличию в OrderFlow v2](../chapter-02/README.md)
