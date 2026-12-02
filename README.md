@@ -5,6 +5,7 @@ OrderFlow — учебный проект обработки заказов дл
 ## Выпуски в комплекте
 
 - **Part 01 · BPMN 2.0. Процессы, события и логика выполнения.** Проследите путь заказа по BPMN, разберите ветвления и ожидание оплаты. [Гайд](docs/part-01/guide.md) · [Упражнения BPMN-001–003](exercises/README.md) · [PDF](output/part-01/Sync-IDEA-BPMN-part-01-v1.0.pdf) · [DOCX](output/part-01/Sync-IDEA-BPMN-part-01-v1.0.docx)
+- **Part 02 · Camunda 8 и Java Workers.** Запустите Java Worker, восстановите экземпляр после incident и проверьте корреляцию оплаты. [Гайд](docs/part-02/guide.md) · [Лабораторные Java Workers](docs/part-02/README.md) · [PDF](output/part-02/Sync-IDEA-BPMN-part-02-v1.0.pdf) · [DOCX](output/part-02/Sync-IDEA-BPMN-part-02-v1.0.docx)
 
 В ZIP сохранена структура проекта. Откройте гайд из соответствующего каталога `output`.
 

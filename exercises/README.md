@@ -8,3 +8,7 @@
 | [BPMN-002](BPMN-002/README.md) | Проверить два пути через XOR | Middle |
 | [BPMN-003](BPMN-003/README.md) | Смоделировать конкуренцию событий | Middle+ |
 | [Ревью OrderFlow](orderflow-review/README.md) | Найти пять дефектов и предложить исправления | Middle+ |
+
+## Практика part-02
+
+[LAB-201 — диагностика трёх экземпляров OrderFlow](part-02-diagnostics/README.md)

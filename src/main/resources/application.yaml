@@ -1,0 +1,12 @@
+spring:
+  main:
+    web-application-type: none
+    keep-alive: true
+
+camunda:
+  client:
+    mode: self-managed
+    auth:
+      method: none
+    rest-address: ${ORDERFLOW_CAMUNDA_REST_ADDRESS:http://127.0.0.1:8080}
+    grpc-address: ${ORDERFLOW_CAMUNDA_GRPC_ADDRESS:http://127.0.0.1:26500}

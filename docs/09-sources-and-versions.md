@@ -13,5 +13,6 @@
 
 - BPMN spec: **2.0.2**.
 - Camunda **8.9** — целевая версия для проверки покрытия в `part-01`.
+- Для лабораторной `part-02` закреплены Orchestration Cluster **8.9.30**, Camunda Spring Boot Starter **8.9.29**, Spring Boot **4.0.10**, Temurin **21.0.13.1+2** и Maven **3.9.16**. [ADR 0004](adr/0004-part-02-runtime.md)
 - Desktop Modeler **5.53.0** — редактор моделей `part-01`. SVG экспортируем из редактора или через `bpmn-to-image` **0.10.0**. [Версии инструментов](09-sources-and-versions.md)
 - Docker images: pin версии/digests, не `latest`.

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  id="Definitions_PaymentCorrelation"
+                  targetNamespace="https://sync-idea.example/orderflow"
+                  modeler:executionPlatform="Camunda Cloud"
+                  modeler:executionPlatformVersion="8.9.30">
+  <bpmn:message id="Message_PaymentConfirmed" name="PaymentConfirmed">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="= orderId" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmn:process id="Payment_ConfirmOrder" name="Payment — подтверждение оплаты" isExecutable="true">
+    <bpmn:startEvent id="Event_PaymentRecorded" name="Оплата получена">
+      <bpmn:outgoing>Flow_PaymentToThrow</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:intermediateThrowEvent id="Event_ThrowPaymentConfirmed" name="Отправить подтверждение">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="orderflow-send-payment-confirmed" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_PaymentToThrow</bpmn:incoming>
+      <bpmn:outgoing>Flow_ThrowToEnd</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Definition_ThrowPaymentConfirmed" messageRef="Message_PaymentConfirmed" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Event_PaymentConfirmationSent" name="Подтверждение отправлено">
+      <bpmn:incoming>Flow_ThrowToEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_PaymentToThrow" sourceRef="Event_PaymentRecorded" targetRef="Event_ThrowPaymentConfirmed" />
+    <bpmn:sequenceFlow id="Flow_ThrowToEnd" sourceRef="Event_ThrowPaymentConfirmed" targetRef="Event_PaymentConfirmationSent" />
+  </bpmn:process>
+  <bpmn:process id="OrderFlow_AwaitPaymentConfirmation" name="OrderFlow — ожидание оплаты" isExecutable="true">
+    <bpmn:startEvent id="Event_OrderAwaitingPayment" name="Заказ ожидает оплату">
+      <bpmn:outgoing>Flow_OrderToCatch</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:intermediateCatchEvent id="Event_CatchPaymentConfirmed" name="Дождаться подтверждения">
+      <bpmn:incoming>Flow_OrderToCatch</bpmn:incoming>
+      <bpmn:outgoing>Flow_CatchToEnd</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Definition_CatchPaymentConfirmed" messageRef="Message_PaymentConfirmed" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="Event_OrderPaymentConfirmed" name="Оплата подтверждена">
+      <bpmn:incoming>Flow_CatchToEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_OrderToCatch" sourceRef="Event_OrderAwaitingPayment" targetRef="Event_CatchPaymentConfirmed" />
+    <bpmn:sequenceFlow id="Flow_CatchToEnd" sourceRef="Event_CatchPaymentConfirmed" targetRef="Event_OrderPaymentConfirmed" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_PaymentCorrelation">
+    <bpmn:participant id="Participant_Payment" name="Payment" processRef="Payment_ConfirmOrder" />
+    <bpmn:participant id="Participant_OrderFlow" name="OrderFlow" processRef="OrderFlow_AwaitPaymentConfirmation" />
+    <bpmn:messageFlow id="MessageFlow_PaymentConfirmed" sourceRef="Event_ThrowPaymentConfirmed" targetRef="Event_CatchPaymentConfirmed" messageRef="Message_PaymentConfirmed" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_PaymentCorrelation">
+    <bpmndi:BPMNPlane id="Plane_PaymentCorrelation" bpmnElement="Collaboration_PaymentCorrelation">
+      <bpmndi:BPMNShape id="Shape_ParticipantPayment" bpmnElement="Participant_Payment" isHorizontal="true">
+        <dc:Bounds x="100" y="80" width="670" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ParticipantOrderFlow" bpmnElement="Participant_OrderFlow" isHorizontal="true">
+        <dc:Bounds x="100" y="328" width="670" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PaymentRecorded" bpmnElement="Event_PaymentRecorded">
+        <dc:Bounds x="202" y="134" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="150" y="177" width="140" height="30" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ThrowPaymentConfirmed" bpmnElement="Event_ThrowPaymentConfirmed">
+        <dc:Bounds x="382" y="134" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="325" y="96" width="150" height="32" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PaymentConfirmationSent" bpmnElement="Event_PaymentConfirmationSent">
+        <dc:Bounds x="632" y="134" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="575" y="177" width="150" height="32" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_OrderAwaitingPayment" bpmnElement="Event_OrderAwaitingPayment">
+        <dc:Bounds x="202" y="382" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="150" y="425" width="140" height="32" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_CatchPaymentConfirmed" bpmnElement="Event_CatchPaymentConfirmed">
+        <dc:Bounds x="497" y="382" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="440" y="425" width="150" height="32" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_OrderPaymentConfirmed" bpmnElement="Event_OrderPaymentConfirmed">
+        <dc:Bounds x="650" y="382" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="593" y="425" width="150" height="32" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_PaymentToThrow" bpmnElement="Flow_PaymentToThrow">
+        <di:waypoint x="238" y="152" /><di:waypoint x="382" y="152" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ThrowToEnd" bpmnElement="Flow_ThrowToEnd">
+        <di:waypoint x="418" y="152" /><di:waypoint x="632" y="152" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_OrderToCatch" bpmnElement="Flow_OrderToCatch">
+        <di:waypoint x="238" y="400" /><di:waypoint x="497" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_CatchToEnd" bpmnElement="Flow_CatchToEnd">
+        <di:waypoint x="533" y="400" /><di:waypoint x="650" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_PaymentConfirmed" bpmnElement="MessageFlow_PaymentConfirmed">
+        <di:waypoint x="400" y="170" />
+        <di:waypoint x="400" y="276" />
+        <di:waypoint x="515" y="276" />
+        <di:waypoint x="515" y="382" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
