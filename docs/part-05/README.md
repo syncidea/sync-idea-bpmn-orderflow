@@ -4,7 +4,7 @@
 
 [Исходник гайда](guide.md) · [Практика LAB-501](../../exercises/part-05-rollout/README.md)
 
-[Учебный комплект](release-notes.md) · [Совместимость](compatibility.md)
+[Комплект выпуска](release-notes.md) · [Совместимость](compatibility.md)
 
 | Задача | Что проверяем |
 | --- | --- |

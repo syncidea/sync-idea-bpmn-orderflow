@@ -2,7 +2,7 @@
 
 [Исходник гайда](guide.md) · [Итоговая практика LAB-401](../../exercises/part-04-diagnostics/README.md)
 
-[Учебный комплект](release-notes.md) · [Совместимость](compatibility.md)
+[Комплект выпуска](release-notes.md) · [Совместимость](compatibility.md)
 
 ## DMN-001 — маршрут исполнения заказа
 

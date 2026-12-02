@@ -40,4 +40,4 @@ OrderFlow сохраняет `paymentReceipt` при приёме сообщен
 
 При пустом чтении Worker отправляет `Fail Job` с backoff. Следующая активация той же job получает совпавшую квитанцию и завершает Payment. [Проверка отложенного повтора](deferred-receipt-lab.md)
 
-[Учебный комплект](release-notes.md) · [Совместимость](compatibility.md)
+[Комплект выпуска](release-notes.md) · [Совместимость](compatibility.md)
