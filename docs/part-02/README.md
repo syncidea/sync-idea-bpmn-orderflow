@@ -4,7 +4,7 @@
 
 В `OrderFlow_StockCheck` движок создаёт job типа `orderflow-check-stock`. Java Worker читает `items` и завершает job, передавая Boolean `stockAvailable`. Только после завершения задачи движок вычисляет условия исходящих веток шлюза. `false` означает штатный бизнес-результат, при котором процесс завершается по ветке «Нет». [Модель BPMN](../../src/main/resources/bpmn/orderflow-stock-check.bpmn) · [SVG](../../src/main/resources/bpmn/orderflow-stock-check.svg) · [Код Worker](../../src/main/java/idea/sync/orderflow/StockCheckWorker.java)
 
-[Контрольные сценарии](technical-review.md) · [Заключительная практика](../../exercises/part-02-diagnostics/README.md) · [Комплект](release-notes.md) · [Совместимость](compatibility.md)
+[Контрольные сценарии](technical-review.md) · [Заключительная практика](../../exercises/part-02-diagnostics/README.md) · [Комплект и совместимость](release-notes.md)
 
 ## Подготовка в Windows
 

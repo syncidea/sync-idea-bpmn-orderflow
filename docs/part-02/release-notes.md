@@ -6,7 +6,7 @@
 
 - [Гайд в Markdown](guide.md) · [PDF](../../output/part-02/Sync-IDEA-BPMN-part-02-v1.0.pdf) · [DOCX](../../output/part-02/Sync-IDEA-BPMN-part-02-v1.0.docx)
 - [Лабораторные Java Workers](../../docs/part-02/README.md)
-- [Совместимость и версии](compatibility.md)
+- [Источники и версии инструментов](../09-sources-and-versions.md)
 
 Скачайте ZIP выпуска и распакуйте его целиком. Откройте гайд в каталоге `output/part-02`, чтобы относительные ссылки вели к исходникам и упражнениям.
 

@@ -6,7 +6,7 @@
 
 - [Гайд в Markdown](guide.md) · [PDF](../../output/part-01/Sync-IDEA-BPMN-part-01-v1.0.pdf) · [DOCX](../../output/part-01/Sync-IDEA-BPMN-part-01-v1.0.docx)
 - [Упражнения BPMN-001–003](../../exercises/README.md)
-- [Совместимость и версии](compatibility.md)
+- [Источники и версии инструментов](../09-sources-and-versions.md)
 
 Скачайте ZIP выпуска и распакуйте его целиком. Откройте гайд в каталоге `output/part-01`, чтобы относительные ссылки вели к исходникам и упражнениям.
 
