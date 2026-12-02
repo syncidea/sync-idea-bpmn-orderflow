@@ -16,3 +16,7 @@
 ## Практика part-04
 
 [LAB-401 — диагностика маршрута после оплаты](part-04-diagnostics/README.md)
+
+## Практика part-05
+
+[LAB-501 — регрессия при зелёном CI](part-05-rollout/README.md)

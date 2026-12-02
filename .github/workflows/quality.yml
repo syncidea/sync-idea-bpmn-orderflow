@@ -18,3 +18,5 @@ jobs:
           python-version: '3.12'
       - name: Docs and XML basic checks
         run: python scripts/check_repo.py
+      - name: Fulfillment BPMN and DMN contract
+        run: python scripts/check_fulfillment_contract.py
