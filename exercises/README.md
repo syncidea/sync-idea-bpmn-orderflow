@@ -12,3 +12,7 @@
 ## Практика part-02
 
 [LAB-201 — диагностика трёх экземпляров OrderFlow](part-02-diagnostics/README.md)
+
+## Практика part-04
+
+[LAB-401 — диагностика маршрута после оплаты](part-04-diagnostics/README.md)

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  id="Definitions_FulfillmentAfterPayment"
+                  targetNamespace="https://sync-idea.example/orderflow"
+                  modeler:executionPlatform="Camunda Cloud"
+                  modeler:executionPlatformVersion="8.9.30">
+  <bpmn:message id="Message_FulfillmentPaymentConfirmed" name="PaymentConfirmed">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="= orderId" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmn:process id="OrderFlow_FulfillmentAfterPayment" name="OrderFlow — маршрут после оплаты" isExecutable="true">
+    <bpmn:startEvent id="Event_FulfillmentAwaitingPayment" name="Заказ ожидает оплату">
+      <bpmn:outgoing>Flow_FulfillmentToPayment</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:intermediateCatchEvent id="Event_FulfillmentPaymentConfirmed" name="Получить подтверждение оплаты">
+      <bpmn:incoming>Flow_FulfillmentToPayment</bpmn:incoming>
+      <bpmn:outgoing>Flow_PaymentToRouteDecision</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Definition_FulfillmentPaymentConfirmed" messageRef="Message_FulfillmentPaymentConfirmed" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:businessRuleTask id="Task_DetermineFulfillmentRoute" name="Определить маршрут исполнения">
+      <bpmn:extensionElements>
+        <zeebe:calledDecision decisionId="OrderFlow_FulfillmentRoute" bindingType="deployment" resultVariable="fulfillmentRoute" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_PaymentToRouteDecision</bpmn:incoming>
+      <bpmn:outgoing>Flow_DecisionToRouteGateway</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="Gateway_FulfillmentRoute" name="Каков результат?" gatewayDirection="Diverging" default="Flow_FulfillmentRouteMissing">
+      <bpmn:incoming>Flow_DecisionToRouteGateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_FulfillmentReady</bpmn:outgoing>
+      <bpmn:outgoing>Flow_FulfillmentReview</bpmn:outgoing>
+      <bpmn:outgoing>Flow_FulfillmentRouteMissing</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Event_FulfillmentReady" name="Готов к передаче в Delivery">
+      <bpmn:incoming>Flow_FulfillmentReady</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Event_FulfillmentReviewRequired" name="Нужна ручная проверка">
+      <bpmn:incoming>Flow_FulfillmentReview</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Event_FulfillmentRouteMissing" name="Маршрут не определён">
+      <bpmn:incoming>Flow_FulfillmentRouteMissing</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_FulfillmentToPayment" sourceRef="Event_FulfillmentAwaitingPayment" targetRef="Event_FulfillmentPaymentConfirmed" />
+    <bpmn:sequenceFlow id="Flow_PaymentToRouteDecision" sourceRef="Event_FulfillmentPaymentConfirmed" targetRef="Task_DetermineFulfillmentRoute" />
+    <bpmn:sequenceFlow id="Flow_DecisionToRouteGateway" sourceRef="Task_DetermineFulfillmentRoute" targetRef="Gateway_FulfillmentRoute" />
+    <bpmn:sequenceFlow id="Flow_FulfillmentReady" name="Маршрут выбран" sourceRef="Gateway_FulfillmentRoute" targetRef="Event_FulfillmentReady">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= fulfillmentRoute = "PICKUP" or fulfillmentRoute = "LOCAL_COURIER" or fulfillmentRoute = "STANDARD_SHIPMENT"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_FulfillmentReview" name="MANUAL_REVIEW" sourceRef="Gateway_FulfillmentRoute" targetRef="Event_FulfillmentReviewRequired">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= fulfillmentRoute = "MANUAL_REVIEW"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_FulfillmentRouteMissing" name="По умолчанию" sourceRef="Gateway_FulfillmentRoute" targetRef="Event_FulfillmentRouteMissing" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_FulfillmentAfterPayment">
+    <bpmndi:BPMNPlane id="Plane_FulfillmentAfterPayment" bpmnElement="OrderFlow_FulfillmentAfterPayment">
+      <bpmndi:BPMNShape id="Shape_FulfillmentAwaitingPayment" bpmnElement="Event_FulfillmentAwaitingPayment">
+        <dc:Bounds x="128" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="99" y="245" width="94" height="34" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_FulfillmentPaymentConfirmed" bpmnElement="Event_FulfillmentPaymentConfirmed">
+        <dc:Bounds x="264" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="222" y="245" width="120" height="34" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DetermineFulfillmentRoute" bpmnElement="Task_DetermineFulfillmentRoute">
+        <dc:Bounds x="378" y="180" width="152" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_FulfillmentRoute" bpmnElement="Gateway_FulfillmentRoute" isMarkerVisible="true">
+        <dc:Bounds x="606" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="527" y="267" width="98" height="20" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_FulfillmentReady" bpmnElement="Event_FulfillmentReady">
+        <dc:Bounds x="828" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="785" y="242" width="122" height="34" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_FulfillmentReviewRequired" bpmnElement="Event_FulfillmentReviewRequired">
+        <dc:Bounds x="828" y="84" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="786" y="126" width="120" height="30" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_FulfillmentRouteMissing" bpmnElement="Event_FulfillmentRouteMissing">
+        <dc:Bounds x="828" y="320" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="786" y="362" width="120" height="30" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_FulfillmentToPayment" bpmnElement="Flow_FulfillmentToPayment">
+        <di:waypoint x="164" y="220" /><di:waypoint x="264" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_PaymentToRouteDecision" bpmnElement="Flow_PaymentToRouteDecision">
+        <di:waypoint x="300" y="220" /><di:waypoint x="378" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DecisionToRouteGateway" bpmnElement="Flow_DecisionToRouteGateway">
+        <di:waypoint x="530" y="220" /><di:waypoint x="606" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FulfillmentReady" bpmnElement="Flow_FulfillmentReady">
+        <di:waypoint x="656" y="220" /><di:waypoint x="828" y="220" />
+        <bpmndi:BPMNLabel><dc:Bounds x="681" y="199" width="122" height="16" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FulfillmentReview" bpmnElement="Flow_FulfillmentReview">
+        <di:waypoint x="631" y="195" /><di:waypoint x="631" y="102" /><di:waypoint x="828" y="102" />
+        <bpmndi:BPMNLabel><dc:Bounds x="677" y="80" width="126" height="16" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FulfillmentRouteMissing" bpmnElement="Flow_FulfillmentRouteMissing">
+        <di:waypoint x="631" y="245" /><di:waypoint x="631" y="338" /><di:waypoint x="828" y="338" />
+        <bpmndi:BPMNLabel><dc:Bounds x="683" y="316" width="114" height="16" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

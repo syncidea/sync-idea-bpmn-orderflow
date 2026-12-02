@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmn:definitions xmlns:dmn="https://www.omg.org/spec/DMN/20191111/MODEL/"
+                 xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+                 xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+                 xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+                 id="Definitions_FulfillmentRoute"
+                 name="OrderFlow — маршрут исполнения"
+                 namespace="https://sync-idea.example/orderflow"
+                 modeler:executionPlatform="Camunda Cloud"
+                 modeler:executionPlatformVersion="8.9.30">
+  <dmn:decision id="OrderFlow_FulfillmentRoute" name="Маршрут исполнения заказа">
+    <dmn:decisionTable id="DecisionTable_FulfillmentRoute" hitPolicy="UNIQUE">
+      <dmn:input id="Input_PickupRequested" label="Запрошен самовывоз">
+        <dmn:inputExpression id="Expression_PickupRequested" typeRef="boolean">
+          <dmn:text>pickupRequested</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_DeliveryZone" label="Зона доставки">
+        <dmn:inputExpression id="Expression_DeliveryZone" typeRef="string">
+          <dmn:text>deliveryZone</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_FulfillmentRoute" label="Маршрут" name="fulfillmentRoute" typeRef="string" />
+      <dmn:rule id="Rule_Pickup">
+        <dmn:inputEntry id="InputEntry_Pickup_Requested"><dmn:text>true</dmn:text></dmn:inputEntry>
+        <dmn:inputEntry id="InputEntry_Pickup_Zone"><dmn:text>-</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry id="OutputEntry_Pickup"><dmn:text>"PICKUP"</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_LocalCourier">
+        <dmn:inputEntry id="InputEntry_LocalCourier_Requested"><dmn:text>false</dmn:text></dmn:inputEntry>
+        <dmn:inputEntry id="InputEntry_LocalCourier_Zone"><dmn:text>"LOCAL"</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry id="OutputEntry_LocalCourier"><dmn:text>"LOCAL_COURIER"</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_StandardShipment">
+        <dmn:inputEntry id="InputEntry_StandardShipment_Requested"><dmn:text>false</dmn:text></dmn:inputEntry>
+        <dmn:inputEntry id="InputEntry_StandardShipment_Zone"><dmn:text>"REMOTE"</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry id="OutputEntry_StandardShipment"><dmn:text>"STANDARD_SHIPMENT"</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="Rule_ManualReview">
+        <dmn:inputEntry id="InputEntry_ManualReview_Requested"><dmn:text>false</dmn:text></dmn:inputEntry>
+        <dmn:inputEntry id="InputEntry_ManualReview_Zone"><dmn:text>"OUTSIDE"</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry id="OutputEntry_ManualReview"><dmn:text>"MANUAL_REVIEW"</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_FulfillmentRoute">
+      <dmndi:DMNShape id="DMNShape_FulfillmentRoute" dmnElementRef="OrderFlow_FulfillmentRoute">
+        <dc:Bounds x="150" y="100" width="220" height="80" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</dmn:definitions>
