@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+                  id="Definitions_OrderFlowV1"
+                  targetNamespace="https://sync-idea.example/orderflow"
+                  modeler:executionPlatform="Camunda Cloud"
+                  modeler:executionPlatformVersion="8.9.0">
+  <bpmn:process id="Process_OrderFlowV1" name="OrderFlow v1 — проверка наличия" isExecutable="false">
+    <bpmn:startEvent id="Event_OrderValidated" name="Заказ валидирован">
+      <bpmn:outgoing>Flow_OrderToStockCheck</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_CheckStock" name="Проверить наличие товара">
+      <bpmn:incoming>Flow_OrderToStockCheck</bpmn:incoming>
+      <bpmn:outgoing>Flow_StockCheckToEnd</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Event_StockChecked" name="Наличие проверено">
+      <bpmn:incoming>Flow_StockCheckToEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_OrderToStockCheck" sourceRef="Event_OrderValidated" targetRef="Task_CheckStock" />
+    <bpmn:sequenceFlow id="Flow_StockCheckToEnd" sourceRef="Task_CheckStock" targetRef="Event_StockChecked" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_OrderFlowV1">
+    <bpmndi:BPMNPlane id="Plane_OrderFlowV1" bpmnElement="Process_OrderFlowV1">
+      <bpmndi:BPMNShape id="Shape_OrderValidated" bpmnElement="Event_OrderValidated">
+        <dc:Bounds x="132" y="120" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="88" y="163" width="124" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_CheckStock" bpmnElement="Task_CheckStock">
+        <dc:Bounds x="255" y="98" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_StockChecked" bpmnElement="Event_StockChecked">
+        <dc:Bounds x="502" y="120" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="458" y="163" width="124" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_OrderToStockCheck" bpmnElement="Flow_OrderToStockCheck">
+        <di:waypoint x="168" y="138" />
+        <di:waypoint x="255" y="138" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_StockCheckToEnd" bpmnElement="Flow_StockCheckToEnd">
+        <di:waypoint x="415" y="138" />
+        <di:waypoint x="502" y="138" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

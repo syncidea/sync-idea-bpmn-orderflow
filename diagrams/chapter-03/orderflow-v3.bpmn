@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_OrderFlowV3" targetNamespace="https://sync-idea.example/orderflow" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+  <bpmn:message id="Message_StockRequested" name="StockCheckRequested" />
+  <bpmn:message id="Message_StockChecked" name="StockCheckResult" />
+  <bpmn:process id="Process_OrderFlowV3" name="OrderFlow v3 — взаимодействие с Inventory" isExecutable="false">
+    <bpmn:startEvent id="Event_OrderValidated" name="Заказ валидирован">
+      <bpmn:outgoing>Flow_OrderToStockRequest</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sendTask id="Task_RequestStock" name="Запросить наличие" messageRef="Message_StockRequested">
+      <bpmn:incoming>Flow_OrderToStockRequest</bpmn:incoming>
+      <bpmn:outgoing>Flow_WaitForStockResult</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="Task_ReceiveStock" name="Получить результат" messageRef="Message_StockChecked">
+      <bpmn:incoming>Flow_WaitForStockResult</bpmn:incoming>
+      <bpmn:outgoing>Flow_StockCheckToGateway</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="Gateway_StockAvailable" name="Все позиции доступны?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_StockCheckToGateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_StockAvailable</bpmn:outgoing>
+      <bpmn:outgoing>Flow_OutOfStock</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Event_StockAvailable" name="Товар доступен">
+      <bpmn:incoming>Flow_StockAvailable</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Event_OutOfStock" name="Товар недоступен">
+      <bpmn:incoming>Flow_OutOfStock</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_OrderToStockRequest" sourceRef="Event_OrderValidated" targetRef="Task_RequestStock" />
+    <bpmn:sequenceFlow id="Flow_WaitForStockResult" sourceRef="Task_RequestStock" targetRef="Task_ReceiveStock" />
+    <bpmn:sequenceFlow id="Flow_StockCheckToGateway" sourceRef="Task_ReceiveStock" targetRef="Gateway_StockAvailable" />
+    <bpmn:sequenceFlow id="Flow_StockAvailable" name="Да" sourceRef="Gateway_StockAvailable" targetRef="Event_StockAvailable">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= stockAvailable = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_OutOfStock" name="Нет" sourceRef="Gateway_StockAvailable" targetRef="Event_OutOfStock">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= stockAvailable = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_OrderFlowV3">
+    <bpmn:participant id="Participant_OrderFlow" name="OrderFlow" processRef="Process_OrderFlowV3" />
+    <bpmn:participant id="Participant_Inventory" name="Inventory" />
+    <bpmn:messageFlow id="MessageFlow_RequestStock" name="Запрос наличия" sourceRef="Task_RequestStock" targetRef="Participant_Inventory" />
+    <bpmn:messageFlow id="MessageFlow_StockResult" name="Результат проверки" sourceRef="Participant_Inventory" targetRef="Task_ReceiveStock" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_OrderFlowV3">
+    <bpmndi:BPMNPlane id="Plane_OrderFlowV3" bpmnElement="Collaboration_OrderFlowV3">
+      <bpmndi:BPMNShape id="Shape_Participant_OrderFlow" bpmnElement="Participant_OrderFlow" isHorizontal="true">
+        <dc:Bounds x="70" y="245" width="860" height="265" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_Inventory" bpmnElement="Participant_Inventory" isHorizontal="true">
+        <dc:Bounds x="70" y="95" width="540" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Event_OrderValidated" bpmnElement="Event_OrderValidated">
+        <dc:Bounds x="128" y="317" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="101" y="360" width="90" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_RequestStock" bpmnElement="Task_RequestStock">
+        <dc:Bounds x="205" y="295" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ReceiveStock" bpmnElement="Task_ReceiveStock">
+        <dc:Bounds x="420" y="295" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_StockAvailable" bpmnElement="Gateway_StockAvailable" isMarkerVisible="true">
+        <dc:Bounds x="652" y="310" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="595" y="281" width="164" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Event_StockAvailable" bpmnElement="Event_StockAvailable">
+        <dc:Bounds x="820" y="317" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="772" y="360" width="132" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Event_OutOfStock" bpmnElement="Event_OutOfStock">
+        <dc:Bounds x="737" y="425" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="681" y="468" width="148" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_OrderToStockRequest" bpmnElement="Flow_OrderToStockRequest">
+        <di:waypoint x="164" y="335" />
+        <di:waypoint x="205" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_WaitForStockResult" bpmnElement="Flow_WaitForStockResult">
+        <di:waypoint x="355" y="335" />
+        <di:waypoint x="420" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_StockCheckToGateway" bpmnElement="Flow_StockCheckToGateway">
+        <di:waypoint x="570" y="335" />
+        <di:waypoint x="652" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_StockAvailable" bpmnElement="Flow_StockAvailable">
+        <di:waypoint x="702" y="335" />
+        <di:waypoint x="820" y="335" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="739" y="313" width="44" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_OutOfStock" bpmnElement="Flow_OutOfStock">
+        <di:waypoint x="677" y="360" />
+        <di:waypoint x="677" y="443" />
+        <di:waypoint x="737" y="443" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="686" y="421" width="44" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_RequestStock" bpmnElement="MessageFlow_RequestStock">
+        <di:waypoint x="280" y="295" />
+        <di:waypoint x="280" y="169" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="168" y="222" width="102" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_StockResult" bpmnElement="MessageFlow_StockResult">
+        <di:waypoint x="495" y="169" />
+        <di:waypoint x="495" y="295" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="503" y="222" width="121" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

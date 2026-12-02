@@ -1,0 +1,21 @@
+# Sync IDEA — BPMN & Camunda Engineering Series
+
+OrderFlow — учебный проект обработки заказов для Java Middle/Middle+. Начните с моделей BPMN или перейдите к лабораторным своего выпуска.
+
+## Выпуски в комплекте
+
+- **Part 01 · BPMN 2.0. Процессы, события и логика выполнения.** Проследите путь заказа по BPMN, разберите ветвления и ожидание оплаты. [Гайд](docs/part-01/guide.md) · [Упражнения BPMN-001–003](exercises/README.md) · [PDF](output/part-01/Sync-IDEA-BPMN-part-01-v1.0.pdf) · [DOCX](output/part-01/Sync-IDEA-BPMN-part-01-v1.0.docx)
+
+В ZIP сохранена структура проекта. Откройте гайд из соответствующего каталога `output`.
+
+## Справка
+
+- [Учебное ТЗ OrderFlow](docs/02-orderflow-spec.md)
+- [Правила моделирования BPMN](docs/04-bpmn-guidelines.md)
+- [Шпаргалка](docs/11-part-01-reference.md) · [Источники и версии](docs/09-sources-and-versions.md)
+
+[Страница серии](https://github.com/syncidea/sync-idea-bpmn-orderflow) · [Sync IDEA в Telegram](https://t.me/sync_idea_java)
+
+## Лицензия
+
+Код, скрипты, конфигурация сборки и редактируемые модели BPMN и DMN доступны по [MIT](LICENSE). Тексты гайдов, иллюстрации и оформление © Sync IDEA. Все права защищены.
