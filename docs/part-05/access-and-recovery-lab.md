@@ -14,7 +14,7 @@
 
 ## Проверка на отдельном стенде
 
-Поднимите новый учебный кластер с отдельными каталогом данных брокера и файлом H2. При настройке запуска сохраните loopback-привязки из part-02 и перед запуском `camunda.bat` установите три значения. [Подготовка в Windows](../part-02/README.md#подготовка-в-windows) · [Защита API в Self-Managed](https://docs.camunda.io/docs/8.9/self-managed/components/orchestration-cluster/admin/overview/)
+Остановите кластер предыдущих лабораторных, чтобы освободить учебные порты. Для OPS-004 распакуйте Camunda в отдельную папку с собственным каталогом данных и откройте в ней новое окно PowerShell. Возьмите настройки адресов и H2 из Part 02. В том же блоке перед запуском `camunda.bat` замените настройки аутентификации и разрешений на значения ниже. [Запуск кластера](../part-02/README.md#запуск-кластера) · [Защита API в Self-Managed](https://docs.camunda.io/docs/8.9/self-managed/components/orchestration-cluster/admin/overview/)
 
 ```powershell
 $env:CAMUNDA_SECURITY_AUTHENTICATION_METHOD = 'basic'

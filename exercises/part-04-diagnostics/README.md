@@ -1,6 +1,12 @@
 # LAB-401 — диагностика маршрута после оплаты
 
+[Все упражнения](../README.md) · [Маршрут Part 04](../../docs/part-04/README.md) · [Глава о диагностике](../../docs/part-04/guide.md#4-диагностика-после-оплаты)
+
 Уровень Middle+. После обновления DMN четыре заказа вызвали вопросы у поддержки. Для каждого определите, на каком шаге оказался процесс, какая запись это подтверждает и что проверять дальше. Во всех случаях `PaymentConfirmed` доставлен по `orderId`, а `pickupRequested=false`. [Исходник BPMN](../../decisions/part-04/fulfillment-after-payment.bpmn) · [Таблица DMN](../../decisions/part-04/fulfillment-route.dmn)
+
+## Перед началом
+
+Пройдите [вызов DMN после оплаты](../../docs/part-04/fulfillment-process-lab.md) и найдите в модели задачу, которая записывает `fulfillmentRoute`. Для D понадобится различать идентификатор решения и ключ развёрнутой версии.
 
 ## Наблюдения
 
@@ -28,4 +34,4 @@
 ./exercises/part-04-diagnostics/reproduce-incident.ps1
 ```
 
-[Ключ для самопроверки](../../docs/part-04/diagnostics-key.md)
+[Ключ для самопроверки](../../docs/part-04/diagnostics-key.md) · [Дальше — управление версиями при выкладке](../../docs/part-05/README.md)

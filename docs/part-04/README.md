@@ -1,8 +1,17 @@
 # Part 04 — DMN и FEEL в OrderFlow
 
-[Исходник гайда](guide.md) · [Итоговая практика LAB-401](../../exercises/part-04-diagnostics/README.md)
+[Главная](../../README.md) · [Навигатор](../README.md) · [Гайд](guide.md) · [Скачать выпуск](https://github.com/syncidea/sync-idea-bpmn-orderflow/releases/tag/v1.0.1-part-04)
 
-[Комплект выпуска](release-notes.md) · [Совместимость](compatibility.md)
+После оплаты заказу нужен маршрут исполнения. Сначала вычислите его отдельной таблицей, затем проследите, как BPMN использует результат и какую версию DMN вызывает.
+
+## Порядок работы
+
+1. [DMN-001](#dmn-001--маршрут-исполнения-заказа). Откройте таблицу, проверьте четыре маршрута и входы без совпавшего правила.
+2. [Пересечение правил](overlap-lab.md). Измените одну строку в копии таблицы и проверьте, что фиксирует политика `UNIQUE`.
+3. [DMN-002](fulfillment-process-lab.md). Отправьте `PaymentConfirmed` и сопоставьте ключ версии DMN, `fulfillmentRoute` и конечное событие BPMN.
+4. [LAB-401](../../exercises/part-04-diagnostics/README.md). Поставьте диагноз для четырёх заказов по ключам и истории вычисления.
+
+Для чтения моделей используйте Desktop Modeler. Для выполнения лабораторных нужны PowerShell 7 и [кластер Camunda 8.9.30](../part-02/README.md#запуск-кластера) с H2. Пару BPMN и DMN разворачивают скрипты, вычисление выполняет кластер. [Совместимость](compatibility.md) · [Комплект выпуска](release-notes.md)
 
 ## DMN-001 — маршрут исполнения заказа
 
@@ -33,4 +42,6 @@
 
 ## DMN-002 — вызов из BPMN
 
-Модель после `PaymentConfirmed` вычисляет ту же таблицу через `Business Rule Task`. XOR различает готовность к передаче, ручную проверку и отсутствие маршрута. [Лабораторная DMN-002](fulfillment-process-lab.md)
+Модель после `PaymentConfirmed` вычисляет ту же таблицу через `Business Rule Task`. XOR различает готовность к передаче, ручную проверку и отсутствие маршрута. Пройдите экземпляр по диаграмме и сопоставьте результат с историей вычисления. [Модель BPMN](../../decisions/part-04/fulfillment-after-payment.bpmn) · [Схема SVG](../../decisions/part-04/fulfillment-after-payment.svg) · [Лабораторная DMN-002](fulfillment-process-lab.md)
+
+[Предыдущая часть — повторная обработка](../part-03/README.md) · [Следующая часть — эксплуатация OrderFlow](../part-05/README.md)
